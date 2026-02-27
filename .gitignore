@@ -1,0 +1,11 @@
+# Environment secrets
+.env
+
+# Workspace files (agent read/write area)
+workspace/
+
+# OS
+.DS_Store
+Thumbs.db
+
+.claude

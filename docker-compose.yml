@@ -1,0 +1,86 @@
+services:
+  # ─────────────────────────────────────────────
+  # Ollama – self-hosted LLM inference server
+  # Only used with the "ollama" profile (cloud / Linux with GPU).
+  # On macOS, use Docker Model Runner instead (GPU via Metal).
+  # ─────────────────────────────────────────────
+  ollama:
+    profiles: ["ollama"]
+    build:
+      context: ./docker/ollama
+      dockerfile: Dockerfile
+    image: ${PROJECT_NAME:-openclaw-at-home}/ollama:local
+    container_name: ${PROJECT_NAME:-openclaw-at-home}-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: "24h"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_DEFAULT_MODEL: ${OLLAMA_DEFAULT_MODEL:-qwen2.5:3b}
+    # ── GPU support (uncomment for NVIDIA GPUs on Linux) ──
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:11434/api/tags"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - openclaw-at-home-net
+
+  # ─────────────────────────────────────────────
+  # OpenClaw – AI agent gateway / daemon
+  # Web UI on port 18789
+  # ─────────────────────────────────────────────
+  openclaw:
+    build:
+      context: ./docker/openclaw
+      dockerfile: Dockerfile
+      args:
+        OPENCLAW_VERSION: ${OPENCLAW_VERSION:-latest}
+    image: ${PROJECT_NAME:-openclaw-at-home}/openclaw:local
+    container_name: ${PROJECT_NAME:-openclaw-at-home}
+    restart: unless-stopped
+    ports:
+      - "18789:18789"
+    volumes:
+      - openclaw_data:/root/.openclaw
+      - ${WORKSPACE_PATH:-./workspace}:/workspace
+      - ./config/openclaw.json:/root/.openclaw/openclaw.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:18789/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    environment:
+      OPENCLAW_GATEWAY_PORT: "18789"
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_TOKEN:-changeme}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://model-runner.docker.internal}
+      OLLAMA_DEFAULT_MODEL: ${OLLAMA_DEFAULT_MODEL:-ai/qwen3:4B-UD-Q4_K_XL}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    networks:
+      - openclaw-at-home-net
+
+volumes:
+  ollama_data:
+    name: ${PROJECT_NAME:-openclaw-at-home}-ollama-data
+  openclaw_data:
+    name: ${PROJECT_NAME:-openclaw-at-home}-data
+
+networks:
+  openclaw-at-home-net:
+    name: ${PROJECT_NAME:-openclaw-at-home}-net
+    driver: bridge

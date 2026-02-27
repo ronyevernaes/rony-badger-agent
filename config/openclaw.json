@@ -1,0 +1,44 @@
+{
+  "gateway": {
+    "mode": "local",
+    "port": 18789,
+    "bind": "lan",
+    "auth": {
+      "mode": "token",
+      "token": "${OPENCLAW_GATEWAY_TOKEN}"
+    },
+    "controlUi": {
+      "dangerouslyDisableDeviceAuth": true,
+      "dangerouslyAllowHostHeaderOriginFallback": true
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "ollama/${OLLAMA_DEFAULT_MODEL}"
+      },
+      "workspace": "/workspace"
+    }
+  },
+  "models": {
+    "providers": {
+      "ollama": {
+        "baseUrl": "${OLLAMA_BASE_URL}",
+        "apiKey": "${OLLAMA_API_KEY}",
+        "api": "ollama",
+        "models": [
+          {
+            "id": "${OLLAMA_DEFAULT_MODEL}",
+            "name": "${OLLAMA_DEFAULT_MODEL}",
+            "api": "ollama",
+            "contextWindow": 32768,
+            "maxTokens": 2048,
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+          }
+        ]
+      }
+    }
+  }
+}
