@@ -71,6 +71,7 @@ services:
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
     networks:
       - openclaw-at-home-net
 
