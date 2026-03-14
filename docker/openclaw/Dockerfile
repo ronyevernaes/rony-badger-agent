@@ -56,11 +56,28 @@ LABEL org.opencontainers.image.title="OpenClaw Agent Gateway"
 LABEL org.opencontainers.image.description="Self-hosted AI agent gateway backed by a local LLM"
 LABEL org.opencontainers.image.source="https://github.com/ronyevernaes/openclaw-at-home"
 
-# curl  – used by the compose healthcheck (if added later)
-# tini  – proper PID 1: forwards signals and reaps zombie processes
+# curl    – healthcheck + HTTP downloads
+# tini    – proper PID 1: forwards signals and reaps zombie processes
+# wget    – alternative downloader used by some skills
+# git     – workspace git ops
+# jq      – JSON processing in shell scripts / skills
+# python3 / python3-pip – scripting, skill helpers
+# ripgrep – fast text search (rg)
+# fd-find – fast file finder (fdfind)
+# ffmpeg  – media processing skills
+# sqlite3 – lightweight DB access in skills
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
         tini \
+        wget \
+        git \
+        jq \
+        python3 \
+        python3-pip \
+        ripgrep \
+        fd-find \
+        ffmpeg \
+        sqlite3 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the globally installed openclaw package (all node_modules + compiled natives)
