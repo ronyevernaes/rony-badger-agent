@@ -76,6 +76,9 @@ services:
       TELEGRAM_OWNER_ID: ${TELEGRAM_OWNER_ID:-}
       # The container-internal mount point for the workspace — always /workspace regardless of the host path in WORKSPACE_PATH.
       WORKSPACE_PATH: /workspace
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     networks:
       - openclaw-at-home-net
 
