@@ -55,6 +55,7 @@ services:
       - "18789:18789"
     volumes:
       - openclaw_data:/root/.openclaw
+      # WORKSPACE_PATH (from .env) is the host-side path; it is always mounted at /workspace inside the container.
       - ${WORKSPACE_PATH:-./workspace}:/workspace
       - ./config/openclaw.json:/root/.openclaw/openclaw.json:ro
     healthcheck:
@@ -66,12 +67,15 @@ services:
     environment:
       OPENCLAW_GATEWAY_PORT: "18789"
       OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_TOKEN:-changeme}
-      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://model-runner.docker.internal}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://model-runner.docker.internal/v1}
       OLLAMA_DEFAULT_MODEL: ${OLLAMA_DEFAULT_MODEL:-ai/qwen3:4B-UD-Q4_K_XL}
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_OWNER_ID: ${TELEGRAM_OWNER_ID:-}
+      # The container-internal mount point for the workspace — always /workspace regardless of the host path in WORKSPACE_PATH.
+      WORKSPACE_PATH: /workspace
     networks:
       - openclaw-at-home-net
 
